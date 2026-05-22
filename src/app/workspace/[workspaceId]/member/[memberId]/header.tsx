@@ -26,7 +26,7 @@ export const Header = ({
             >
                 <Avatar className="size-6 mr-2">
                     <AvatarImage src={memberImage} />
-                    <AvatarFallback className="bg-sky-500 text-white text-xs">
+                    <AvatarFallback>
                         {avatarFallback}
                     </AvatarFallback>
                 </Avatar>

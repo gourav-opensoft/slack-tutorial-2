@@ -1,4 +1,4 @@
-import { toast } from "sonner"
+import { toast } from "sonner";
 import { useState } from "react";
 import { TrashIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -27,13 +27,13 @@ interface HeaderProps {
     title: string;
 };
 
-export const Header = ({ title} : HeaderProps) => {
+export const Header = ({ title }: HeaderProps) => {
     const router = useRouter();
     const channelId = useChannelId();
-    const workspaceId = useWorkspaceId(); 
+    const workspaceId = useWorkspaceId();
     const [ConfirmDialog, confirm] = useConfirm(
-      "Delete this channel?",
-      "You are about to delete this channel. This action is irreversible",  
+        "Delete this channel?",
+        "You are about to delete this channel. This action is irreversible",
     );
 
     const [value, setValue] = useState(title);
@@ -95,7 +95,7 @@ export const Header = ({ title} : HeaderProps) => {
                         size="sm"
                     >
                         <span className="truncate"># {title}</span>
-                        <FaChevronDown className="size-2.5 ml-2"/>
+                        <FaChevronDown className="size-2.5 ml-2" />
                     </Button>
                 </DialogTrigger>
                 <DialogContent className="p-0 bg-gray-50 overflow-hidden">
@@ -160,6 +160,6 @@ export const Header = ({ title} : HeaderProps) => {
                     </div>
                 </DialogContent>
             </Dialog>
-        </div>    
+        </div>
     );
 };

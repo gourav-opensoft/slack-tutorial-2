@@ -13,6 +13,7 @@ import { useConfirm } from "@/hooks/use-confirm";
 import { Hint } from "./hint";
 import { Toolbar } from "./toolbar";
 import { Thumbnail } from "./thumbnail";
+import { ThreadBar } from "./thread-bar";
 import { Reactions } from "./reactions";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 
@@ -43,6 +44,7 @@ interface MessageProps {
   hideThreadButton: boolean;
   threadCount?: number;
   threadImage?: string;
+  threadName?: string;
   threadTimestamp?: number;
 }
 
@@ -67,6 +69,7 @@ export const Message = ({
   hideThreadButton,
   threadCount,
   threadImage,
+  threadName,
   threadTimestamp,
 }: MessageProps) => {
   const { parentMessageId, onOpenMessage, onClose } = usePanel();
@@ -142,7 +145,7 @@ export const Message = ({
             "flex flex-col gap-2 p-1.5 px-5 hover:bg-gray-100/60 group relative",
             isEditing && "bg-[#f2c74433] hover:bg-[#f2c74433]",
             isRemovingMessage &&
-              "bg-rose-500/50 transform transition-all scale-y-0 origin-bottom duration-200",
+            "bg-rose-500/50 transform transition-all scale-y-0 origin-bottom duration-200",
           )}
         >
           <div className="flex items-start gap-2">
@@ -171,6 +174,13 @@ export const Message = ({
                   </span>
                 ) : null}
                 <Reactions data={reactions} onChange={handleReaction} />
+                <ThreadBar
+                  count={threadCount}
+                  image={threadImage}
+                  name={threadName}
+                  timestamp={threadTimestamp}
+                  onClick={() => onOpenMessage(id)}
+                />
               </div>
             )}
           </div>
@@ -200,14 +210,16 @@ export const Message = ({
           "flex flex-col gap-2 p-1.5 px-5 hover:bg-gray-100/60 group relative",
           isEditing && "bg-[#f2c74433] hover:bg-[#f2c74433]",
           isRemovingMessage &&
-            "bg-rose-500/50 transform transition-all scale-y-0 origin-bottom duration-200",
+          "bg-rose-500/50 transform transition-all scale-y-0 origin-bottom duration-200",
         )}
       >
         <div className="flex items-start gap-2">
           <button>
             <Avatar>
               <AvatarImage src={authorImage} />
-              <AvatarFallback>{avatarFallback}</AvatarFallback>
+              <AvatarFallback>
+                {avatarFallback}
+              </AvatarFallback>
             </Avatar>
           </button>
           {isEditing ? (
@@ -224,7 +236,7 @@ export const Message = ({
             <div className="flex flex-col w-full overflow-hidden">
               <div className="text-sm">
                 <button
-                  onClick={() => {}}
+                  onClick={() => { }}
                   className="font-bold text-primary hover:underline"
                 >
                   {authorName}
@@ -242,6 +254,13 @@ export const Message = ({
                 <span className="text-xs text-muted-foreground">(edited)</span>
               ) : null}
               <Reactions data={reactions} onChange={handleReaction} />
+              <ThreadBar
+                count={threadCount}
+                image={threadImage}
+                name={threadName}
+                timestamp={threadTimestamp}
+                onClick={() => onOpenMessage(id)}
+              />
             </div>
           )}
         </div>
