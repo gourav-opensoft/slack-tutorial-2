@@ -1,11 +1,15 @@
 import Link from "next/link";
-import { AlertTriangle, Loader, MailIcon, XIcon } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronDownIcon, Loader, MailIcon, XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { useWorkspaceId } from "@/hooks/use-workspace-id";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 import { useGetMember } from "../api/use-get-member";
+import { useUpdateMember } from "../api/use-update-member";
+import { useRemoveMember } from "../api/use-remove-member";
+import { useCurrentMember } from "../api/use-current-member";
 
 import { Id } from "../../../../convex/_generated/dataModel";
 
@@ -15,9 +19,17 @@ interface ProfileProps {
 }
 
 export const Profile = ({ memberId, onClose }: ProfileProps) => {
-    const { data: member, isLoading: isLoadingMember } = useGetMember({ id: memberId });
+    const workspaceId = useWorkspaceId();
 
-    if (isLoadingMember) {
+    const { data: member, isLoading: isLoadingMember } = useGetMember({ id: memberId });
+    const { data: currentMember, isLoading: isLoadingCurrentMember } = useCurrentMember({
+        workspaceId
+    });
+
+    const { mutate: updateMember, isPending: isUpdatingMember } = useUpdateMember();
+    const { mutate: removeMember, isPending: isRemovingMember } = useRemoveMember();
+
+    if (isLoadingMember || isLoadingCurrentMember) {
         return (
             <div className="h-full flex flex-col">
                 <div className="h-[49px] flex justify-between items-center px-4 border-b">
@@ -70,6 +82,18 @@ export const Profile = ({ memberId, onClose }: ProfileProps) => {
             </div>
             <div className="flex flex-col p-4">
                 <p className="text-xl font-bold">{member.user.name}</p>
+                {currentMember?.role === "admin" &&
+                  currentMember?._id !== memberId ? (
+                    <div className="grid grid-cols-2 gap-2 mt-4">
+                        <Button variant="outline" className="w-full capitalize">
+                            {member.role} <ChevronDownIcon className="size-4 ml-2"/>
+                        </Button>
+                        <Button variant="outline" className="w-full">
+                            Remove
+                        </Button>
+                    </div>
+                  ) : null
+                }
             </div>
             <Separator />
             <div className="flex flex-col p-4">

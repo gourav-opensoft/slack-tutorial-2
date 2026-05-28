@@ -22,7 +22,7 @@ const populateThread = async (ctx: QueryCtx, messageId: Id<"messages">) => {
         };
     }
 
-    const lastMessage = messages[messages.length -1];
+    const lastMessage = messages[messages.length - 1];
     const lastMessageMember = await populateMember(ctx, lastMessage.memberId);
 
     if (!lastMessageMember) {
@@ -46,9 +46,9 @@ const populateThread = async (ctx: QueryCtx, messageId: Id<"messages">) => {
 
 const populateReactions = (ctx: QueryCtx, messageId: Id<"messages">) => {
     return ctx.db
-    .query("reactions")
-    .withIndex("by_message_id", (q) => q.eq("messageId", messageId))
-    .collect();
+        .query("reactions")
+        .withIndex("by_message_id", (q) => q.eq("messageId", messageId))
+        .collect();
 };
 
 const populateUser = (ctx: QueryCtx, userId: Id<"users">) => {
@@ -126,8 +126,8 @@ export const update = mutation({
         }
 
         await ctx.db.patch(args.id, {
-             body: args.body,
-             updatedAt: Date.now(),
+            body: args.body,
+            updatedAt: Date.now(),
         });
 
         return args.id;
@@ -141,7 +141,7 @@ export const getById = query({
     handler: async (ctx, args) => {
         const userId = await auth.getUserId(ctx);
 
-        if(!userId) {
+        if (!userId) {
             return null;
         }
 
@@ -153,7 +153,7 @@ export const getById = query({
 
         const currentMember = await getMember(ctx, message.workspaceId, userId);
 
-        if(!currentMember) {
+        if (!currentMember) {
             return null;
         }
 
@@ -174,7 +174,7 @@ export const getById = query({
         const reactionsWithCounts = reactions.map((reaction) => {
             return {
                 ...reaction,
-                count: reactions.filter((r) => r.value === reaction.value).length, 
+                count: reactions.filter((r) => r.value === reaction.value).length,
             };
         });
 
@@ -189,13 +189,13 @@ export const getById = query({
                         new Set([...existingReaction.memberIds, reaction.memberId])
                     );
                 } else {
-                    acc.push({ ... reaction, memberIds: [reaction.memberId] })
+                    acc.push({ ...reaction, memberIds: [reaction.memberId] })
                 }
 
                 return acc;
             },
             [] as (Doc<"reactions"> & {
-                count:number;
+                count: number;
                 memberIds: Id<"members">[];
             })[]
         );
@@ -227,7 +227,7 @@ export const get = query({
         const userId = await auth.getUserId(ctx);
 
         if (!userId) {
-            throw new Error("Unauthorized");
+            return { page: [], isDone: true, continueCursor: "" };
         }
 
         let _conversationId = args.conversationId;
@@ -246,9 +246,9 @@ export const get = query({
             .query("messages")
             .withIndex("by_channel_id_parent_message_id_conversation_id", (q) =>
                 q
-                  .eq("channelId", args.channelId)
-                  .eq("parentMessageId", args.parentMessageId)
-                  .eq("conversationId", _conversationId),
+                    .eq("channelId", args.channelId)
+                    .eq("parentMessageId", args.parentMessageId)
+                    .eq("conversationId", _conversationId),
             )
             .order("desc")
             .paginate(args.paginationOpts);
@@ -256,71 +256,71 @@ export const get = query({
         return {
             ...results,
             page: (
-              await Promise.all(
-                results.page.map(async (message) => {
-                    const member = await populateMember(ctx, message.memberId);
-                    const user = member ? await populateUser(ctx, member.userId) : null;
+                await Promise.all(
+                    results.page.map(async (message) => {
+                        const member = await populateMember(ctx, message.memberId);
+                        const user = member ? await populateUser(ctx, member.userId) : null;
 
-                    if (!member || !user) {
-                        return null;
-                    }
-
-                    const reactions = await populateReactions(ctx, message._id);
-                    const thread = await populateThread(ctx, message._id);
-                    const image = message.image
-                      ? await ctx.storage.getUrl(message.image)
-                      : undefined;
-
-                    const reactionsWithCounts = reactions.map((reaction) => {
-                        return {
-                            ...reaction,
-                            count: reactions.filter((r) => r.value === reaction.value).length, 
-                        };
-                    });
-
-                    const dedupedReactions = reactionsWithCounts.reduce(
-                     (acc, reaction) => {
-                        const existingReaction = acc.find(
-                            (r) => r.value === reaction.value
-                        );
-
-                        if (existingReaction) {
-                            existingReaction.memberIds = Array.from(
-                                new Set([...existingReaction.memberIds, reaction.memberId])
-                            );
-                        } else {
-                            acc.push({ ... reaction, memberIds: [reaction.memberId] })
+                        if (!member || !user) {
+                            return null;
                         }
 
-                        return acc;
-                     },
-                     [] as (Doc<"reactions"> & {
-                        count:number;
-                        memberIds: Id<"members">[];
-                     })[]
-                    );
+                        const reactions = await populateReactions(ctx, message._id);
+                        const thread = await populateThread(ctx, message._id);
+                        const image = message.image
+                            ? await ctx.storage.getUrl(message.image)
+                            : undefined;
 
-                    const reactionsWithoutMemberIdProperty = dedupedReactions.map(
-                        ({ memberId, ...rest }) => rest,
-                    );
+                        const reactionsWithCounts = reactions.map((reaction) => {
+                            return {
+                                ...reaction,
+                                count: reactions.filter((r) => r.value === reaction.value).length,
+                            };
+                        });
 
-                    return {
-                        ...message,
-                        image,
-                        member,
-                        user,
-                        reactions: reactionsWithoutMemberIdProperty,
-                        threadCount: thread.count,
-                        threadImage: thread.image,
-                        threadName: thread.name,
-                        threadTimestamp: thread.timestamp,
-                    };
-                })
-              )
+                        const dedupedReactions = reactionsWithCounts.reduce(
+                            (acc, reaction) => {
+                                const existingReaction = acc.find(
+                                    (r) => r.value === reaction.value
+                                );
+
+                                if (existingReaction) {
+                                    existingReaction.memberIds = Array.from(
+                                        new Set([...existingReaction.memberIds, reaction.memberId])
+                                    );
+                                } else {
+                                    acc.push({ ...reaction, memberIds: [reaction.memberId] })
+                                }
+
+                                return acc;
+                            },
+                            [] as (Doc<"reactions"> & {
+                                count: number;
+                                memberIds: Id<"members">[];
+                            })[]
+                        );
+
+                        const reactionsWithoutMemberIdProperty = dedupedReactions.map(
+                            ({ memberId, ...rest }) => rest,
+                        );
+
+                        return {
+                            ...message,
+                            image,
+                            member,
+                            user,
+                            reactions: reactionsWithoutMemberIdProperty,
+                            threadCount: thread.count,
+                            threadImage: thread.image,
+                            threadName: thread.name,
+                            threadTimestamp: thread.timestamp,
+                        };
+                    })
+                )
             ).filter(
                 (message): message is NonNullable<typeof message> => message !== null
             )
-        }; 
+        };
     },
 });
 
@@ -328,7 +328,7 @@ export const create = mutation({
     args: {
         body: v.string(),
         image: v.optional(v.id("_storage")),
-        workspaceId: v.id("workspaces"), 
+        workspaceId: v.id("workspaces"),
         channelId: v.optional(v.id("channels")),
         conversationId: v.optional(v.id("conversations")),
         parentMessageId: v.optional(v.id("messages")),

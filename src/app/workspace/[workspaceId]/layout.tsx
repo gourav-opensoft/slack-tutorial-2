@@ -1,5 +1,7 @@
 "use client";
 import { Loader } from "lucide-react";
+import { useConvexAuth } from "convex/react";
+import { useRouter } from "next/navigation";
 
 import { Thread } from "@/features/messages/components/thread";
 import { Profile } from "@/features/members/components/profile";
@@ -23,8 +25,16 @@ interface WorkspaceIdLayoutProps {
 };
 
 const WorkspaceIdLayout = ({ children }: WorkspaceIdLayoutProps) => {
+  const router = useRouter();
+  const { isAuthenticated, isLoading: isLoadingAuth } = useConvexAuth();
   const { parentMessageId, profileMemberId, onClose } = usePanel();
   const groupRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (!isLoadingAuth && !isAuthenticated) {
+      router.replace("/login-page");
+    }
+  }, [isLoadingAuth, isAuthenticated, router]);
 
   useEffect(() => {
     const saved = localStorage.getItem("ca-workspace-layout");
