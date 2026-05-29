@@ -25,7 +25,7 @@ export const createOrGet = mutation({
         const otherMember = await ctx.db.get(args.memberId);
 
         if (!currentMember || !otherMember) {
-            throw new Error("Members not found");
+            return null;
         }
 
         const exisitingConversation = await ctx.db
