@@ -28,7 +28,7 @@ export const Toolbar = ({
             <div className="group-hover:opacity-100 opacity-0 transition-opacity border bg-white rounded-md shadow-sm">
                 <EmojiPopover
                     hint="Add reaction"
-                    onEmojiSelect={(emoji) => handleReactions(emoji.native)}
+                    onEmojiSelect={(emoji) => handleReactions(emoji)}
                 >
                     <Button
                         variant="ghost"

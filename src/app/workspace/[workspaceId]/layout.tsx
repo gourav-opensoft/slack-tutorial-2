@@ -1,10 +1,11 @@
 "use client";
 import { Loader } from "lucide-react";
-import { useConvexAuth } from "convex/react";
-import { useRouter } from "next/navigation";
 
 import { Thread } from "@/features/messages/components/thread";
 import { Profile } from "@/features/members/components/profile";
+
+import { useConvexAuth } from "convex/react";
+import { useRouter } from "next/navigation";
 
 import {
   ResizableHandle,
@@ -55,10 +56,6 @@ const WorkspaceIdLayout = ({ children }: WorkspaceIdLayoutProps) => {
         <ResizablePanelGroup
           orientation="horizontal"
           id="workspace-layout"
-          groupRef={groupRef}
-          onLayoutChanged={(layout) => {
-            localStorage.setItem("ca-workspace-layout", JSON.stringify(layout));
-          }}
         >
           <ResizablePanel
             defaultSize={20}
@@ -69,7 +66,7 @@ const WorkspaceIdLayout = ({ children }: WorkspaceIdLayoutProps) => {
             <WorkspaceSidebar />
           </ResizablePanel>
           <ResizableHandle withHandle id="workspace-handle-1" />
-          <ResizablePanel minSize={20} id="workspace-content">
+          <ResizablePanel minSize={20} defaultSize={80} id="workspace-content">
             {children}
           </ResizablePanel>
           {showPanel && (
